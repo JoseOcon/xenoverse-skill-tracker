@@ -94,8 +94,15 @@ function setupActions(skill, isCustom) {
     toggleMark(skill.id);
     refresh();
     renderProgress();
+    stopBurst();
     medallion.classList.toggle('just-owned', owned.has(skill.id));   // plays the wave
+    if (!owned.has(skill.id)) return;
+    // On phones the medallion may be out of sight: then the burst goes on the button.
+    const seal = document.querySelector('.owned-seal').getBoundingClientRect();
+    playBurst(seal.bottom > 0 && seal.top < innerHeight ? medallion : button);
   };
+  stopBurst();
+  loadBurst();
   medallion.classList.remove('just-owned');
   refresh();
 

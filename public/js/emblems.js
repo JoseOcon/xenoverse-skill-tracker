@@ -58,20 +58,6 @@ const emblemOf = (skill) => ({
   mirrored: seed(skill.id) % 2 === 1,
 });
 
-/* Marks owned skills. An original drawing: orange ball with a star. */
-const DRAGON_BALL = '<radialGradient id="ball-paint" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#fff0c2"/><stop offset=".25" stop-color="#ffc04d"/><stop offset=".65" stop-color="#ff8f14"/><stop offset="1" stop-color="#b84a00"/></radialGradient>'
-  + '<symbol id="dragon-ball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="url(#ball-paint)"/>'
-  + '<path d="M20 10.5L22.7 17L29.7 17.5L24.3 22L26 28.8L20 25.1L14 28.8L15.7 22L10.3 17.5L17.3 17Z" fill="#c4200f" stroke="#c4200f" stroke-width="1.2" stroke-linejoin="round"/>'
-  + '<path d="M7.5 15Q10 7.5 17.5 5Q12.5 10 7.5 15Z" fill="#fff" opacity=".85"/></symbol>';
-
-/** Hidden SVG with the drawing that all the dragon balls share. */
-function createPaints() {
-  const template = document.createElement('template');
-  template.innerHTML = `<svg class="paints" aria-hidden="true"><defs>${DRAGON_BALL}</defs></svg>`;
-  document.body.prepend(template.content);
-}
-createPaints();
-
 /* ---- Still picture, for lists and tabs ---- */
 
 /* Pictures in img/emblems.webp, in order: from left to right and from top to bottom. */
@@ -192,4 +178,42 @@ function playEmblem(holder, emblem) {
   holder.replaceChildren();
   holder.onclick = start;
   observer.observe(holder);
+}
+
+/* ---- Burst of the dragon ball, when a skill is marked ---- */
+
+const BURST = 655;   // milliseconds that img/ball-burst.webp lasts
+let burstFile, burstDownload;
+let stopBurst = () => {};
+
+/** Has the burst ready before the first tap. If it never arrives, the ball just pops in with CSS. */
+function loadBurst() {
+  if (reducedMotion.matches) return;
+  burstDownload ??= fetch('img/ball-burst.webp')
+    .then((response) => (response.ok ? response.blob() : undefined))
+    .then((blob) => { burstFile = blob; })
+    .catch(() => {});
+}
+
+/** Plays the burst once over the ball of the medallion or the button, and leaves the still ball in its place. */
+function playBurst(holder) {
+  stopBurst();
+  if (!burstFile || reducedMotion.matches) return;
+  const address = URL.createObjectURL(burstFile);
+  const image = new Image();
+  let timer;
+  stopBurst = () => {
+    clearTimeout(timer);
+    image.remove();
+    URL.revokeObjectURL(address);
+    holder.classList.remove('bursting');
+    stopBurst = () => {};
+  };
+  image.alt = '';
+  image.className = 'owned-burst';
+  image.onload = () => { timer = setTimeout(stopBurst, BURST + 60); };
+  image.onerror = stopBurst;
+  image.src = address;
+  holder.classList.add('bursting');
+  holder.append(image);
 }
