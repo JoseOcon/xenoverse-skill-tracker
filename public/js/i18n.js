@@ -15,8 +15,8 @@ const LANGUAGES = {
 };
 
 const LATAM = {
-  bag: 'Bolsa', radar: 'Radar', myProgress: 'Mi progreso', language: 'Idioma', help: 'Ayuda', sections: 'Secciones',
-  bagTitle: 'Bolsa de habilidades', radarTitle: 'Radar de búsqueda',
+  bag: 'Habilidades', radar: 'Radar', myProgress: 'Mi progreso', language: 'Idioma', help: 'Ayuda', sections: 'Secciones',
+  bagTitle: 'Skill Tracker', radarTitle: 'Radar de búsqueda',
   progress: 'Tienes {n} de {total}. Te faltan {missing}.',
   cannotSave: 'Este navegador no guarda el progreso: usa un código o exporta una copia.',
 
@@ -24,7 +24,7 @@ const LATAM = {
   search: 'Buscar', searchPlaceholder: 'Nombre, efecto o misión', type: 'Tipo', status: 'Estado', all: 'Todas', owned: 'Tengo', missing: 'Me faltan',
   place: 'Se consigue en', anywhere: 'Cualquier lugar', kiCost: 'Costo de Ki', any: 'Cualquiera', anyKi: 'Cualquier Ki',
   character: 'Mi personaje', anyRace: 'Cualquier raza',
-  sort: 'Orden', sortBag: 'El de la Bolsa', sortRecent: 'Últimas marcadas', sortAlphabetical: 'Alfabético', sortSource: 'Por obtención',
+  sort: 'Orden', sortBag: 'El del juego', sortRecent: 'Últimas marcadas', sortAlphabetical: 'Alfabético', sortSource: 'Por obtención',
   clearFilters: 'Quitar filtros',
   skill: '{n} habilidad', skills: '{n} habilidades', signal: '{n} señal', signals: '{n} señales',
   noResults: 'Nada coincide con estos filtros. Prueba con otro tipo o borra la búsqueda.',
@@ -37,7 +37,7 @@ const LATAM = {
   ki_0: 'Sin Ki', ki_1: '100 a 199', ki_2: '200 a 399', ki_3: '400 o más',
   race_hum: 'Terrícola', race_say: 'Saiyajin', race_nam: 'Namekuseijin', race_fri: 'Raza de Freezer', race_maj: 'Majin', gender_male: 'hombre', gender_female: 'mujer',
 
-  backToBag: 'Volver a la bolsa', backToRadar: 'Volver al radar', whatItDoes: 'Qué hace', whereToGet: 'Dónde se consigue', whoCanUse: 'La puede usar',
+  backToBag: 'Volver a la lista', backToRadar: 'Volver al radar', whatItDoes: 'Qué hace', whereToGet: 'Dónde se consigue', whoCanUse: 'La puede usar',
   kiAmount: '{n} de Ki', usesNoKi: 'No gasta Ki', unverified: '(sin verificar)', noData: 'Sin datos.', dlc: 'DLC (deducido, sin verificar)',
   verifiedTable: 'Confirmado: texto y tabla de recompensas', verifiedText: 'Confirmado: texto del juego', addedByYou: 'Agregada por ti, sin verificar',
   ownedNo: '¿Ya la tienes?', ownedNoHint: 'Toca aquí para marcarla', ownedYes: '¡La tienes!', ownedYesHint: 'Toca aquí para quitarla', ownName: 'Tengo {name}', watchVideo: 'Verla en acción en YouTube', removeFromList: 'Quitar de mi lista', samePlace: 'En el mismo lugar', similarPlace: 'Se consiguen de forma parecida',
@@ -79,8 +79,8 @@ const SPAIN = {
 };
 
 const ENGLISH = {
-  bag: 'Bag', radar: 'Radar', myProgress: 'My progress', language: 'Language', help: 'Help', sections: 'Sections',
-  bagTitle: 'Skill bag', radarTitle: 'Search radar',
+  bag: 'Skills', radar: 'Radar', myProgress: 'My progress', language: 'Language', help: 'Help', sections: 'Sections',
+  bagTitle: 'Skill Tracker', radarTitle: 'Search radar',
   progress: 'You have {n} of {total}. {missing} to go.',
   cannotSave: 'This browser cannot save your progress: use a code or export a copy.',
 
@@ -101,7 +101,7 @@ const ENGLISH = {
   ki_0: 'No Ki', ki_1: '100 to 199', ki_2: '200 to 399', ki_3: '400 or more',
   race_hum: 'Earthling', race_say: 'Saiyan', race_nam: 'Namekian', race_fri: 'Frieza Race', race_maj: 'Majin', gender_male: 'male', gender_female: 'female',
 
-  backToBag: 'Back to the bag', backToRadar: 'Back to the radar', whatItDoes: 'What it does', whereToGet: 'Where to get it', whoCanUse: 'Who can use it',
+  backToBag: 'Back to the list', backToRadar: 'Back to the radar', whatItDoes: 'What it does', whereToGet: 'Where to get it', whoCanUse: 'Who can use it',
   kiAmount: '{n} Ki', usesNoKi: 'Uses no Ki', unverified: '(unverified)', noData: 'No data.', dlc: 'DLC (inferred, unverified)',
   verifiedTable: 'Confirmed: text and reward table', verifiedText: 'Confirmed: in-game text', addedByYou: 'Added by you, unverified',
   ownedNo: 'Do you have it?', ownedNoHint: 'Tap here to mark it', ownedYes: 'You have it!', ownedYesHint: 'Tap here to remove it', ownName: 'I have {name}', watchVideo: 'See it in action on YouTube', removeFromList: 'Remove from my list', samePlace: 'From the same place', similarPlace: 'Obtained in a similar way',

@@ -33,6 +33,7 @@ Open http://localhost:8787. Codes created here are lost when you stop the server
 | `public/img/emblems/` | The large emblems, for the skill page: entrance, loop and still picture |
 | `public/img/emblems.webp` | The same emblems, small and in one picture, for the lists |
 | `public/img/ball.webp` | The dragon ball that marks owned skills; `ball-burst.webp` plays once when marking |
+| `public/img/logo.webp` | The bolt of the header; `favicon.png` is the same one for the browser tab |
 | `public/img/medallion.webp` | The golden frame of the skill page; the Ki ring is drawn on top with SVG |
 | `public/img/radar.webp` | The radar device; `radar-wave.webp` is the wave that leaves its center and `radar-mini.webp` the search icon |
 | `public/img/background/` | The three groups of rings of the background; they turn on computers and stay still on phones |

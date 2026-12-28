@@ -58,7 +58,7 @@ function showBrowse(view) {
   byId('browse').className = 'mode-' + view;
   const title = t(view === 'radar' ? 'radarTitle' : 'bagTitle');
   byId('browse-title').textContent = title;
-  document.title = `${title} | ${SITE_NAME}`;
+  document.title = view === 'radar' ? `${title} | ${SITE_NAME}` : SITE_NAME;
   renderBrowse();
 }
 

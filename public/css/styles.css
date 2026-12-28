@@ -153,9 +153,9 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
 .header nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .header-text { display: grid; gap: 8px; min-width: 0; }
 #progress-text { color: var(--text-soft); font-size: 18px; font-weight: 600; line-height: 1.2; }
-.progress { flex: none; width: clamp(60px, 4.4vw, 84px); }
-.progress path { fill: var(--gold); }
-.progress-track { fill: var(--night-light); stroke: rgb(233 207 152 / .3); stroke-width: 5; }
+/* The bolt and its disc are a picture; how much is owned is drawn on top */
+.progress { flex: none; width: clamp(60px, 4.4vw, 84px); background: url(../img/logo.webp) center / 100%; }
+.progress-track { fill: none; stroke: rgb(233 207 152 / .3); stroke-width: 5; }
 .progress-arc {
   fill: none;
   stroke: var(--gold);
