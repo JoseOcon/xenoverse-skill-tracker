@@ -375,12 +375,12 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
   border: 1.5px solid var(--control-border);
   background: linear-gradient(90deg, var(--active) var(--filled), var(--control) var(--filled));
 }
-#skill-races { display: flex; gap: 6px; font-size: 21px; font-weight: 600; }
+#skill-races { --race: 58px; display: flex; gap: 6px; font-size: 21px; font-weight: 600; }
 #skill-races li { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; flex: 0 1 106px; min-width: 0; font-size: 14px; line-height: 1.15; text-align: center; }
-.race-icon { width: 58px; height: 58px; border: 2px solid var(--gold); border-radius: 50%; }
+.race-icon { width: var(--race); height: var(--race); border: 2px solid var(--gold); border-radius: 50%; }
 .not-allowed { opacity: .5; }
 .not-allowed .race-icon { filter: grayscale(1) brightness(.7); }
-.not-allowed::after { content: ''; position: absolute; top: 27px; left: calc(50% - 29px); width: 58px; height: 3px; background: var(--text); transform: rotate(-45deg); }
+.not-allowed::after { content: ''; position: absolute; top: calc(var(--race) / 2 - 2px); left: calc(50% - var(--race) / 2); width: var(--race); height: 3px; background: var(--text); transform: rotate(-45deg); }
 
 .skill-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; }
 /* Same control, larger: it is the main action of the skill page */
@@ -465,6 +465,7 @@ footer a { color: var(--gold); white-space: nowrap; }
   #skill { position: relative; grid-template-rows: minmax(0, 1fr) auto; }
   #related .row-link { padding-right: 16px; }
   #related-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  #skill-races { --race: clamp(44px, min(4vw, 7.6vh), 88px); }   /* grows with the window */
   .skill-nav { position: absolute; inset: 0 0 auto; }
   #skill-body { grid-template-rows: auto minmax(0, 1fr) auto; }
   .skill-header { max-width: calc(100% - 520px); }
@@ -484,8 +485,6 @@ footer a { color: var(--gold); white-space: nowrap; }
   .fact .large { font-size: 18px; line-height: 1.35; }
   .fact .note { margin-top: 2px; }
   #skill-races li { font-size: 13px; }
-  .race-icon { width: 44px; height: 44px; }
-  .not-allowed::after { top: 20px; left: calc(50% - 22px); width: 44px; }
   .skill-actions .control { height: 48px; }
   .skill-actions #skill-owned { height: 58px; }
   #skill-owned svg { width: 42px; }
@@ -522,8 +521,7 @@ footer a { color: var(--gold); white-space: nowrap; }
 }
 @media (max-width: 560px) {
   #skill-races li { font-size: 12px; }
-  .race-icon { width: 46px; height: 46px; }
-  .not-allowed::after { top: 21px; left: calc(50% - 23px); width: 46px; }
+  #skill-races { --race: 46px; }
   .header { column-gap: 14px; }
   .header-text { flex: 1 1 0; gap: 5px; }
   .header h1 { font-size: 27px; }
