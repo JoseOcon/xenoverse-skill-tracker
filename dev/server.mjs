@@ -13,7 +13,7 @@ import worker from '../src/worker.js';
 const ROOT = join(import.meta.dirname, '..');
 const SITE = join(ROOT, 'public');
 const PORT = Number(process.argv[2] ?? 8787);
-const MIME_TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png' };
+const MIME_TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
 
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(readFileSync(join(ROOT, 'schema.sql'), 'utf8'));
