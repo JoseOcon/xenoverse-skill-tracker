@@ -125,19 +125,26 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
   min-height: 100dvh;
   padding: clamp(18px, 2.8vh, 40px) clamp(16px, 2.8vw, 76px) clamp(22px, 3vh, 42px);
 }
-/* Part of the background: no movement, no layer of its own, so it costs nothing after the first paint */
+/*
+ * Three pictures, each one drawn only once, that turn very slowly. They move about 24 times per second, not the
+ * 60 to 240 of the screen, which would keep the graphics card busy. js/main.js pauses them when nobody is looking.
+ */
 .rings { position: absolute; inset: 0 0 auto; height: 100vh; overflow: hidden; pointer-events: none; }
 /* Width plus height makes sure the largest ring reaches all four corners */
-.rings svg {
+.rings img {
   --size: calc(76vw + 76vh);
   position: absolute;
   top: calc(50% - var(--size) / 2);
   left: calc(50% - var(--size) / 2);
   width: var(--size);
   height: var(--size);
-  fill: none;
-  stroke-opacity: .18;
+  max-width: none;
+  will-change: transform;
+  animation: spin 200s steps(4800) infinite;
 }
+.rings img:nth-child(2) { --size: calc(53.2vw + 53.2vh); animation-duration: 130s; animation-timing-function: steps(3120); animation-direction: reverse; }
+.rings img:nth-child(3) { --size: calc(39.27vw + 39.27vh); animation-duration: 80s; animation-timing-function: steps(1920); }
+.rings.paused img { animation-play-state: paused; }
 .header { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
 .header nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .header-text { display: grid; gap: 8px; min-width: 0; }
@@ -440,7 +447,8 @@ footer { color: var(--text-soft); font-size: 14px; text-align: center; }
 footer a { color: var(--gold); white-space: nowrap; }
 
 /* ---------- 10. Animations ---------- */
-/* Rule: nothing moves forever, except the emblem of the open skill (js/emblems.js), which stops out of sight. */
+/* Rule: nothing moves forever, except the rings of the background and the emblem of the open skill.
+   Both stop out of sight. */
 .enter .medallion { animation: appear .5s cubic-bezier(.2, .8, .2, 1); }
 .enter .skill-header { animation: rise .4s cubic-bezier(.2, .8, .2, 1); }
 

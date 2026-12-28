@@ -110,3 +110,17 @@ setupProgressDialog();
 setupImportExport();
 showView();
 setupCloud();
+
+/* The rings of the background stop when they are out of sight or another window is in use, such as the game. */
+{
+  const rings = document.querySelector('.rings');
+  let isVisible = true;
+  const refresh = () => rings.classList.toggle('paused', !isVisible || !document.hasFocus());
+  new IntersectionObserver(([entry]) => {
+    isVisible = entry.isIntersecting;
+    refresh();
+  }).observe(rings);
+  addEventListener('focus', refresh);
+  addEventListener('blur', refresh);
+  refresh();
+}
