@@ -210,13 +210,12 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
    The margin keeps clear of the cut corner. */
 #categories { margin-right: 14px; }
 #categories .control { flex: 1 0 auto; height: 56px; padding: 0 20px 0 16px; }
-#categories .emblem { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #0a1f47; }
-#categories .emblem-border { display: none; }
+#categories .emblem { flex: none; width: 38px; height: 38px; }
 #categories small { font-size: 14px; font-weight: 600; }
 @container panel (max-width: 1600px) {
   #categories { gap: 6px; }
   #categories .control { gap: 6px; padding: 0 9px 0 7px; font-size: 15px; }
-  #categories .emblem { width: 28px; height: 28px; }
+  #categories .emblem { width: 32px; height: 32px; }
   #categories small { font-size: 13px; }
   .filters select { padding: 0 28px 0 12px; background-position: right 11px center, 0 0, 0 0, 0 0; }
   .filters label { flex-basis: 140px; }
@@ -291,6 +290,10 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
 .empty { grid-column: 1 / -1; padding: 40px 12px; font-size: 19px; text-align: center; }
 #pages .number { min-width: 48px; padding: 0 12px; }
 
+/* Still emblem: js/emblems.js picks the piece of the image */
+.emblem { display: block; width: 100%; height: 100%; background-image: url(../img/emblems.webp); }
+.paints { position: absolute; width: 0; height: 0; }
+
 /* Dragon ball: marks a skill as owned. Not a normal control: it mimics the game's. */
 .orb { flex: none; display: grid; place-items: center; width: 60px; padding: 0; border: 0; background: none; }
 .orb svg { width: 36px; overflow: visible; }
@@ -351,7 +354,9 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
 .medallion-ornament { stroke: #e9cf98; }
 .medallion-track { stroke: #0a1f47; stroke-width: 9; }
 .medallion-ki { stroke: #ffd21f; stroke-width: 9; transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray .7s cubic-bezier(.2, .8, .2, 1); }
-#skill-emblem { position: absolute; inset: 22%; }
+/* Fills the inner circle; js/emblems.js animates it */
+#skill-emblem { position: absolute; inset: 14.5%; overflow: hidden; border-radius: 50%; }
+#skill-emblem canvas { position: absolute; width: 100%; height: 100%; }
 
 .skill-side { display: grid; gap: 26px; }
 .fact { padding-top: 14px; border-top: 2px solid var(--gold); }
@@ -444,7 +449,12 @@ footer a { color: var(--gold); white-space: nowrap; }
 
 /* Keep everything still when the system asks for reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  *, #skill-emblem :is(.drawing, .drawing *) { animation: none !important; transition: none !important; }
+  * { animation: none !important; transition: none !important; }
+}
+
+/* The large rings are most of the work of the graphics card: on phones and tablets they stay still */
+@media (max-width: 1000px), (pointer: coarse) {
+  .rings .spin, .mini-radar .mini-radar-beam { animation: none; }
 }
 
 /* ---------- 11. Full screen (desktop) ---------- */
@@ -531,6 +541,12 @@ footer a { color: var(--gold); white-space: nowrap; }
   #statuses .control { flex: 1; padding: 0 6px; }
   #pages { gap: 5px; }
   #pages .control { min-width: 40px; padding: 0 9px; }
-  /* Types slide sideways in a single line */
-  #categories { flex-wrap: nowrap; margin-right: -12px; padding-right: 12px; overflow-x: auto; scrollbar-width: none; }
+  /* Types: all in sight, as tiles of four per row */
+  #categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-right: 0; }
+  /* Back, Previous and Next in one line */
+  .skill-nav { flex-wrap: nowrap; }
+  .skill-nav .group { flex-wrap: nowrap; }
+  .skill-nav .control { padding: 0 10px; }
+  #categories .control { flex-direction: column; gap: 3px; height: 84px; padding: 4px 0; font-size: 12.5px; letter-spacing: -.01em; }
+  #categories small { font-size: 12px; }
 }

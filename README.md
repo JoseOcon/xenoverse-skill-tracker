@@ -29,11 +29,17 @@ Open http://localhost:8787. Codes created here are lost when you stop the server
 | `public/` | The site: HTML, styles, code and data |
 | `public/js/i18n.js` | All button and message texts, in the three languages |
 | `public/data/skills.js` | The skills |
-| `public/js/emblem-shapes.js`, `public/css/emblems.css` | The emblem drawings and their animations |
+| `public/js/emblem-energy.js` | The animated energy of the emblems (WebGL) |
+| `public/js/emblem-figures.js` | The figures over the energy: fist, shield and warrior |
+| `public/img/emblems.webp` | Still emblems for the lists, created from the two files above |
 | `src/worker.js` | The server that stores the progress of each code |
 | `schema.sql` | The database table |
 | `wrangler.jsonc` | The Cloudflare configuration |
 | `dev/server.mjs` | The local test server |
+
+### Changing an emblem
+
+The skill page draws emblems live, but lists use `public/img/emblems.webp`. After changing a drawing, run `npm run dev`, open http://localhost:8787/bake and save the image over the old one.
 
 ## Deploy your own copy
 

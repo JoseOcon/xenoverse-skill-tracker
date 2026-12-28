@@ -42,3 +42,17 @@ const kiLevelOf = (skill) => KI_LEVELS.findIndex((level) => (skill.ki ?? 0) <= l
 
 /** URL of a skill page. */
 const skillUrl = (skill) => '#/skill/' + encodeURIComponent(skill.id);
+
+/* ---- Drawing ---- */
+
+/** Point at a distance from the center. 0 degrees is up, clockwise. */
+function polar(radius, degrees) {
+  const angle = (degrees - 90) * Math.PI / 180;
+  return [radius * Math.cos(angle), radius * Math.sin(angle)];
+}
+
+const round1 = (number) => number.toFixed(1);
+
+function circle(x, y, radius) {
+  return `M${round1(x - radius)} ${round1(y)}a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0Z`;
+}
