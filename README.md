@@ -32,6 +32,7 @@ Open http://localhost:8787. Codes created here are lost when you stop the server
 | `public/js/emblems.js` | Which picture and color each skill gets |
 | `public/img/emblems/` | The large emblems, for the skill page: entrance, loop and still picture |
 | `public/img/emblems.webp` | The same emblems, small and in one picture, for the lists |
+| `public/img/races/` | The race portraits |
 | `src/worker.js` | The server that stores the progress of each code |
 | `schema.sql` | The database table |
 | `wrangler.jsonc` | The Cloudflare configuration |

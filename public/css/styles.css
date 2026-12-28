@@ -377,8 +377,7 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
 }
 #skill-races { display: flex; gap: 6px; font-size: 21px; font-weight: 600; }
 #skill-races li { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; flex: 0 1 106px; min-width: 0; font-size: 14px; line-height: 1.15; text-align: center; }
-.race-icon { width: 58px; height: 58px; }
-.race-ring { fill: none; stroke: var(--gold); stroke-width: 2; }
+.race-icon { width: 58px; height: 58px; border: 2px solid var(--gold); border-radius: 50%; }
 .not-allowed { opacity: .5; }
 .not-allowed .race-icon { filter: grayscale(1) brightness(.7); }
 .not-allowed::after { content: ''; position: absolute; top: 27px; left: calc(50% - 29px); width: 58px; height: 3px; background: var(--text); transform: rotate(-45deg); }

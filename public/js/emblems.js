@@ -58,20 +58,16 @@ const emblemOf = (skill) => ({
   mirrored: seed(skill.id) % 2 === 1,
 });
 
-/* Background of the race portraits */
-const RACE_BADGE = '<radialGradient id="race-badge" cy=".35" r=".7"><stop offset="0" stop-color="#5b9be0"/><stop offset="1" stop-color="#173a73"/></radialGradient>';
-
 /* Marks owned skills. An original drawing: orange ball with a star. */
 const DRAGON_BALL = '<radialGradient id="ball-paint" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#fff0c2"/><stop offset=".25" stop-color="#ffc04d"/><stop offset=".65" stop-color="#ff8f14"/><stop offset="1" stop-color="#b84a00"/></radialGradient>'
   + '<symbol id="dragon-ball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="url(#ball-paint)"/>'
   + '<path d="M20 10.5L22.7 17L29.7 17.5L24.3 22L26 28.8L20 25.1L14 28.8L15.7 22L10.3 17.5L17.3 17Z" fill="#c4200f" stroke="#c4200f" stroke-width="1.2" stroke-linejoin="round"/>'
   + '<path d="M7.5 15Q10 7.5 17.5 5Q12.5 10 7.5 15Z" fill="#fff" opacity=".85"/></symbol>';
 
-/** Hidden SVG with the paints that races and dragon balls share. */
+/** Hidden SVG with the drawing that all the dragon balls share. */
 function createPaints() {
   const template = document.createElement('template');
-  template.innerHTML = `<svg class="paints" aria-hidden="true"><defs>${DRAGON_BALL}${RACE_BADGE}`
-    + '<clipPath id="race-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs></svg>';
+  template.innerHTML = `<svg class="paints" aria-hidden="true"><defs>${DRAGON_BALL}</defs></svg>`;
   document.body.prepend(template.content);
 }
 createPaints();
