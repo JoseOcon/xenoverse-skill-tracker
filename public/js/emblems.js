@@ -1,30 +1,13 @@
 /*
- * Draws each skill's emblem from its data.
- *   1. pickShape   -> what to draw (fist, beam, orb…), from type and name.
- *   2. pickPalette -> the type's colors, except ice and fire.
- *   3. drawEmblem  -> energy (emblem-energy.js) plus, in some shapes, a figure (emblem-figures.js).
+ * Picks each skill's emblem from its data.
+ *   1. pickShape -> which drawing (fist, beam, orb…), from type and name.
+ *   2. pickColor -> the type's color, except ice and fire.
  *
- * Lists and tabs show a still picture cut from img/emblems.webp: it costs nothing to draw.
- * Only the medallion of the skill page is animated, and it stops by itself. After changing a drawing, run
- * "npm run dev" and open http://localhost:8787/bake to create that image again.
+ * Lists and tabs cut a still picture from img/emblems.webp: it costs nothing to draw.
+ * Only the medallion of the skill page moves. Its files are in img/emblems/: beam-ki.webp is the entrance,
+ * played once; beam-ki-loop.webp keeps moving after it; beam-ki-still.webp is for reduced motion.
  */
 'use strict';
-
-/* [main color, light, deep] */
-const PALETTES = {
-  strike: ['#ff8a2b', '#ffe3b0', '#8f2f06'],
-  ki: ['#35a7ff', '#c4ecff', '#0c3f9c'],
-  support: ['#a678ff', '#e9dcff', '#3f1f8f'],
-  ultimate: ['#ffc414', '#fff2b0', '#a34f00'],
-  dual: ['#ff5f86', '#ffd3dd', '#8a1240'],
-  evasive: ['#33d596', '#d2ffec', '#0a6b52'],
-  awoken: ['#ffb612', '#fff0a8', '#5a2300'],
-  custom: ['#9fb6dc', '#eef4ff', '#3b5281'],
-  ice: ['#5fd2ff', '#ecfbff', '#1b6fae'],
-  fire: ['#ff4f24', '#ffd98a', '#8c0f05'],
-};
-/* Second energy of the dual attacks */
-const SECOND_ENERGY = ['#ffc93c', '#fff3c4', '#b45a00'];
 
 /* Words in the (Spanish or English) name that decide the shape. First match wins. */
 const STRIKE_SHAPES = [
@@ -55,7 +38,7 @@ function pickShape(skill) {
   return rules.find(([words]) => words.test(namesOf(skill)))?.[1] ?? 'impact';
 }
 
-function pickPalette(skill) {
+function pickColor(skill) {
   const names = namesOf(skill);
   if (/hielo|congel|\bice\b|freez/.test(names)) return 'ice';
   if (/fuego|llama|ardi|quem|abras|burn|flame/.test(names)) return 'fire';
@@ -68,6 +51,12 @@ function seed(id) {
   if (Number.isFinite(number)) return number + id.charCodeAt(0);
   return [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
 }
+
+/** Half of the skills get the drawing mirrored, so they do not all look alike. */
+const emblemOf = (skill) => ({
+  name: `${pickShape(skill)}-${pickColor(skill)}`,
+  mirrored: seed(skill.id) % 2 === 1,
+});
 
 /* Background of the race portraits */
 const RACE_BADGE = '<radialGradient id="race-badge" cy=".35" r=".7"><stop offset="0" stop-color="#5b9be0"/><stop offset="1" stop-color="#173a73"/></radialGradient>';
@@ -87,45 +76,23 @@ function createPaints() {
 }
 createPaints();
 
-/* ---- Drawing ---- */
-
-/* The moment (in seconds) that best shows each shape when it is still */
-const STILL_TIME = {
-  beam: 2.1, orb: 1.32, volley: 7.04, impact: 0.42, fist: 1.1, combo: 0.62, rush: 1.2,
-  kick: 0.72, blade: 0.62, dual: 0.9, evasive: 0.85, support: 0.62, awoken: 1.55,
-};
-const VARIANTS = 2;   // versions of each drawing, so they do not all look alike
-
-const emblemOf = (skill) => ({ shape: pickShape(skill), palette: pickPalette(skill), variant: seed(skill.id) % VARIANTS });
-
-/** Draws the solid figure, in the shapes that have one, on a square canvas. */
-function drawFigure(ctx, { shape, palette, variant }, time) {
-  const pixels = ctx.canvas.width;
-  ctx.save();
-  ctx.clearRect(0, 0, pixels, pixels);
-  ctx.scale(pixels / 100, pixels / 100);
-  FIGURES[shape]?.(ctx, time, PALETTES[palette], variant);
-  ctx.restore();
-}
-
 /* ---- Still picture, for lists and tabs ---- */
 
-/* Pictures in img/emblems.webp, in order; each one takes VARIANTS cells. */
-const SHEET = [
-  'awoken-awoken', 'beam-ice', 'beam-ki', 'beam-ultimate', 'blade-fire', 'blade-ice', 'blade-ki',
-  'blade-strike', 'blade-ultimate', 'combo-strike', 'dual-dual', 'dual-fire', 'evasive-evasive',
-  'evasive-fire', 'fist-strike', 'impact-fire', 'impact-ki', 'impact-strike', 'impact-ultimate',
-  'kick-strike', 'orb-custom', 'orb-fire', 'orb-ice', 'orb-ki', 'orb-ultimate', 'rush-strike',
-  'support-fire', 'support-support', 'volley-fire', 'volley-ice', 'volley-ki', 'volley-ultimate',
-];
+/* Pictures in img/emblems.webp, in order: from left to right and from top to bottom. */
 const SHEET_COLUMNS = 8;
+const SHEET = [
+  'awoken-awoken', 'beam-ice', 'beam-ki', 'beam-ultimate', 'blade-fire', 'blade-ice', 'blade-ki', 'blade-strike',
+  'blade-ultimate', 'combo-strike', 'dual-dual', 'dual-fire', 'evasive-evasive', 'evasive-fire', 'fist-strike', 'impact-fire',
+  'impact-ki', 'impact-strike', 'impact-ultimate', 'kick-strike', 'orb-custom', 'orb-fire', 'orb-ice', 'orb-ki',
+  'orb-ultimate', 'rush-strike', 'support-fire', 'support-support', 'volley-fire', 'volley-ice', 'volley-ki', 'volley-ultimate',
+];
 
-function createEmblem(skill) {
-  const { shape, palette, variant } = emblemOf(skill);
-  const cell = SHEET.indexOf(`${shape}-${palette}`) * VARIANTS + variant;
-  const rows = Math.ceil(SHEET.length * VARIANTS / SHEET_COLUMNS);
+function createEmblem({ name, mirrored = false }) {
+  const cell = SHEET.indexOf(name);
+  const rows = Math.ceil(SHEET.length / SHEET_COLUMNS);
   const emblem = document.createElement('span');
   emblem.className = 'emblem';
+  emblem.classList.toggle('mirrored', mirrored);
   emblem.style.backgroundSize = `${SHEET_COLUMNS * 100}% ${rows * 100}%`;
   emblem.style.backgroundPosition =
     `${cell % SHEET_COLUMNS / (SHEET_COLUMNS - 1) * 100}% ${Math.floor(cell / SHEET_COLUMNS) / (rows - 1) * 100}%`;
@@ -134,86 +101,99 @@ function createEmblem(skill) {
 
 /* ---- Animation, for the medallion ---- */
 
-const MAX_PIXELS = 512;
-const MIN_PIXELS = 160;
-const FRAME = 1000 / 30;   // 30 images per second are enough, and half the work
-const SLOW_FRAME = 60;   // milliseconds
-/* Seconds that each shape takes to repeat; the ones without a clear start use 3 */
-const CYCLE = { beam: 3.6, impact: 2.4, fist: 2.4, kick: 2.4, blade: 2.4, combo: 1.8, evasive: 1.7 };
-const REPEATS = 2;
+/* Milliseconds that each entrance lasts; the loop starts right after */
+const ENTRANCE = {
+  awoken: 934, beam: 705, blade: 540, combo: 600, dual: 807, evasive: 430, fist: 510,
+  impact: 480, kick: 530, orb: 540, rush: 470, support: 585, volley: 485,
+};
+const PATIENCE = 700;   // on slow connections, show the still picture after this long
 
-let sharpness = 1;   // goes down on devices that cannot keep up
-let playing = null;   // the emblem being animated; a new one stops the previous
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let stopEmblem = () => {};   // stops the emblem on screen before showing another
 
-/** Fills "holder" with the emblem. It plays a few times and rests; hover or tap plays it again. */
-function playEmblem(holder, skill) {
-  const emblem = emblemOf(skill);
-  const gl = energyContext();
-  playing = emblem;
-  if (!gl) {
-    holder.replaceChildren(createEmblem(skill));
-    return;
-  }
-  const { shape } = emblem;
-  const wanted = Math.round(holder.clientWidth * Math.min(devicePixelRatio, 2));
-  const pixels = Math.min(MAX_PIXELS, Math.max(200, wanted));
-  const energyPixels = () => Math.max(MIN_PIXELS, Math.round(pixels * sharpness));
-  const figure = document.createElement('canvas');
-  figure.width = figure.height = pixels;
-  const ctx = figure.getContext('2d');
-  const hasFigure = shape in FIGURES;
-  const draw = (time) => {
-    paintEnergy(emblem, energyPixels(), time);
-    if (hasFigure) drawFigure(ctx, emblem, time);
+/** Fills "holder" with the emblem: entrance once, then it keeps moving while it is in sight. Tap to repeat. */
+function playEmblem(holder, emblem) {
+  stopEmblem();
+  const { name, mirrored } = emblem;
+  const file = `img/emblems/${name}`;
+  const abort = new AbortController();
+  const image = new Image();
+  image.alt = '';
+  image.classList.toggle('mirrored', mirrored);
+  let timer, address, isVisible = false;
+  let turn = 0;   // each entrance cancels what the previous one left pending
+
+  const download = async (url) => {
+    const response = await fetch(url, { signal: abort.signal });
+    if (!response.ok) throw new Error(`${url}: ${response.status}`);
+    return response.blob();
+  };
+  /* A new address every time: with the same one, browsers do not play a finished animation again. */
+  const show = async (blob) => {
+    const next = URL.createObjectURL(blob);
+    const previous = address;
+    address = next;
+    image.src = next;
+    await image.decode().catch(() => {});
+    if (previous) URL.revokeObjectURL(previous);
+    if (address === next && !image.isConnected && !abort.signal.aborted) holder.replaceChildren(image);
+  };
+  const showStill = () => {
+    clearTimeout(timer);
+    holder.replaceChildren(createStill());
+  };
+  const createStill = () => {
+    const still = new Image();
+    still.alt = '';
+    still.className = image.className;
+    still.src = `${file}-still.webp`;
+    return still;
   };
 
-  // It ends on the moment that looks best still.
-  const end = STILL_TIME[shape] + REPEATS * (CYCLE[shape] ?? 3);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let isRunning = false;
-  let time, previous, slowFrames;
-
-  const frame = (now) => {
-    const box = holder.getBoundingClientRect();
-    isRunning = playing === emblem && box.width > 0;   // another skill, or back to the list
-    if (!isRunning) return;
-    if (gl.isContextLost()) return playEmblem(holder, skill);
-    if (!isEnergyReady(shape)) return requestAnimationFrame(frame);
-
-    // Someone using another window does not need it moving here.
-    const canRest = time >= end || reduced.matches || !document.hasFocus() || box.bottom < 0 || box.top > innerHeight;
-    if (canRest) {
-      isRunning = false;
-      draw(end);
-      return;
+  let entrance, loop;
+  const keepMoving = async () => {
+    const current = turn;
+    const blob = await loop;
+    if (blob && isVisible && current === turn && !abort.signal.aborted) show(blob);
+  };
+  const start = async () => {
+    clearTimeout(timer);
+    const current = ++turn;
+    if (reducedMotion.matches) return showStill();
+    // The entrance goes first; the loop downloads while it plays.
+    entrance ??= download(`${file}.webp`);
+    loop ??= entrance.then(() => download(`${file}-loop.webp`)).catch(() => null);
+    const wait = new Promise((resolve) => { timer = setTimeout(resolve, PATIENCE); });
+    const blob = await Promise.race([entrance, wait]).catch(() => null);
+    if (abort.signal.aborted || !isVisible || current !== turn) return;
+    clearTimeout(timer);
+    if (!blob) {   // late or failed: the still picture, and straight to the loop when it arrives
+      showStill();
+      return keepMoving();
     }
-    const elapsed = now - previous;
-    if (elapsed >= FRAME - 4) {
-      // Ten slow images in a row: paint fewer pixels
-      slowFrames = previous && elapsed > SLOW_FRAME ? slowFrames + 1 : 0;
-      if (slowFrames === 10) {
-        sharpness *= 0.7;
-        slowFrames = 0;
-      }
-      time += previous ? Math.min(elapsed, 100) / 1000 : 0;
-      previous = now;
-      draw(time);
-    }
-    requestAnimationFrame(frame);
-  };
-  const start = () => {
-    if (isRunning) return;
-    isRunning = true;
-    time = previous = slowFrames = 0;
-    requestAnimationFrame(frame);
+    await show(blob);
+    if (!abort.signal.aborted && current === turn) timer = setTimeout(keepMoving, ENTRANCE[name.split('-')[0]] + 60);
   };
 
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  holder.replaceChildren(gl.canvas, ...(hasFigure ? [figure] : []));
-  holder.onpointerenter = start;
+  // Out of sight, or back on the list: nothing moves.
+  let hasPlayed = false;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting === isVisible) return;
+    isVisible = entry.isIntersecting;
+    if (!isVisible) showStill();
+    else if (hasPlayed && !reducedMotion.matches) keepMoving();
+    else {
+      hasPlayed = true;
+      start();
+    }
+  });
+  stopEmblem = () => {
+    abort.abort();
+    observer.disconnect();
+    clearTimeout(timer);
+    if (address) URL.revokeObjectURL(address);
+  };
+  holder.replaceChildren();
   holder.onclick = start;
-  start();
+  observer.observe(holder);
 }
-
-/* Starting WebGL takes a moment: better while nothing is happening than on the first skill. */
-addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(energyContext), 1000));

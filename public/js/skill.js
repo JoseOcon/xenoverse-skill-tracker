@@ -27,7 +27,7 @@ function renderSkill(skill, list) {
   renderRaces(skill, isCustom);
   byId('skill-dlc').hidden = !skill.dlc;
 
-  playEmblem(byId('skill-emblem'), skill);
+  playEmblem(byId('skill-emblem'), emblemOf(skill));
   const fillPercent = Math.min(100, 100 * (skill.ki ?? 0) / (KI_BARS * KI_PER_BAR));
   byId('skill-ki-ring').setAttribute('stroke-dasharray', `${fillPercent} 100`);
 

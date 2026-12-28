@@ -29,9 +29,9 @@ Open http://localhost:8787. Codes created here are lost when you stop the server
 | `public/` | The site: HTML, styles, code and data |
 | `public/js/i18n.js` | All button and message texts, in the three languages |
 | `public/data/skills.js` | The skills |
-| `public/js/emblem-energy.js` | The animated energy of the emblems (WebGL) |
-| `public/js/emblem-figures.js` | The figures over the energy: fist, shield and warrior |
-| `public/img/emblems.webp` | Still emblems for the lists, created from the two files above |
+| `public/js/emblems.js` | Which picture and color each skill gets |
+| `public/img/emblems/` | The large emblems, for the skill page: entrance, loop and still picture |
+| `public/img/emblems.webp` | The same emblems, small and in one picture, for the lists |
 | `src/worker.js` | The server that stores the progress of each code |
 | `schema.sql` | The database table |
 | `wrangler.jsonc` | The Cloudflare configuration |
@@ -39,7 +39,9 @@ Open http://localhost:8787. Codes created here are lost when you stop the server
 
 ### Changing an emblem
 
-The skill page draws emblems live, but lists use `public/img/emblems.webp`. After changing a drawing, run `npm run dev`, open http://localhost:8787/bake and save the image over the old one.
+Each emblem is a drawing and a color, such as `beam-ki`. To change one, replace its three files in `public/img/emblems/` (400 x 400) and its cell in `public/img/emblems.webp` (144 x 144, eight per row, in the order of `SHEET` in `public/js/emblems.js`). If the entrance lasts longer or shorter, update `ENTRANCE` in that file.
+
+The emblems were generated on a home computer with FLUX.2 klein 4B, Illustrious XL and LoRAs by _GAi, animated with Wan 2.2, and then retouched and colored. They are not taken from the game.
 
 ## Deploy your own copy
 

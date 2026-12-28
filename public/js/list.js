@@ -102,7 +102,7 @@ function createLinkRow(skill) {
 
   part('row-link').href = skillUrl(skill);
   part('row-link').title = `${skill.name}\n${skill.source}`;
-  part('row-emblem').append(createEmblem(skill));
+  part('row-emblem').append(createEmblem(emblemOf(skill)));
   part('row-name').textContent = skill.name;
   part('row-ki').textContent =
     skill.ki ? `${skill.ki} Ki${skill.kiUnverified ? ' ?' : ''}` : t('ki_0');

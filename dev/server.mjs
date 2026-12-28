@@ -14,8 +14,6 @@ const ROOT = join(import.meta.dirname, '..');
 const SITE = join(ROOT, 'public');
 const PORT = Number(process.argv[2] ?? 8787);
 const MIME_TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
-/* Page that creates img/emblems.webp; it is not part of the published site. */
-const TOOLS = { '/bake': 'bake.html', '/bake.js': 'bake.js' };
 
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(readFileSync(join(ROOT, 'schema.sql'), 'utf8'));
@@ -54,12 +52,9 @@ createServer(async (incoming, outgoing) => {
     outgoing.end(await response.text());
     return;
   }
-  const tool = TOOLS[url.pathname];
-  const file = tool
-    ? join(import.meta.dirname, tool)
-    : normalize(join(SITE, url.pathname === '/' ? 'index.html' : url.pathname));
+  const file = normalize(join(SITE, url.pathname === '/' ? 'index.html' : url.pathname));
   try {
-    if (!tool && !file.startsWith(SITE + sep)) throw new Error('outside the site');
+    if (!file.startsWith(SITE + sep)) throw new Error('outside the site');
     const content = await readFile(file);
     outgoing.writeHead(200, { ...headers, 'Content-Type': `${MIME_TYPES[extname(file)] ?? 'text/plain'}; charset=utf-8` });
     outgoing.end(content);

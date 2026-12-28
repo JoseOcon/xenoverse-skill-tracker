@@ -89,7 +89,7 @@ function fillFilters() {
     const sample = category === 'all'
       ? { id: 'spa1', name: 'bomb', category: 'ultimate' }
       : { id: 'spa4', name: category === 'ki' ? 'beam' : 'sample', category };
-    button.prepend(createEmblem(sample));
+    button.prepend(createEmblem({ name: emblemOf(sample).name }));
     button.append(document.createElement('small'));
     return button;
   }));
