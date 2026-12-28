@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dragon Ball Xenoverse Skill Tracker</title>
+  <meta name="description" content="Unofficial fan tracker for Dragon Ball Xenoverse 2 skills: where to get each one and which you are missing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%230b2450'/%3E%3Cpath d='M34 12L19 35h11l-2 17 17-24H33z' fill='%23ffe08a'/%3E%3C/svg%3E">
+  <!-- Saira font, from Google Fonts. Falls back to the system font. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,500;0,600;0,700;1,800;1,900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/emblems.css">
+</head>
+<body>
+
+<!-- Golden rings spinning behind everything, covering the whole window -->
+<div class="rings" aria-hidden="true">
+  <svg class="spin" viewBox="0 0 1200 1200" stroke="#e9cf98">
+    <circle cx="600" cy="600" r="596" stroke-width="1"/>
+    <circle cx="600" cy="600" r="560" stroke-width="16" stroke-dasharray="210 340 60 480" opacity=".4"/>
+    <circle cx="600" cy="600" r="455" stroke-width="6" stroke-dasharray="1.5 7" opacity=".6"/>
+    <circle cx="600" cy="600" r="300" stroke-width="12" stroke-dasharray="160 420 90 230" opacity=".4"/>
+    <circle cx="600" cy="600" r="170" stroke-width="1"/>
+  </svg>
+  <svg class="spin reverse" viewBox="0 0 1200 1200" stroke="#ffe9bd">
+    <circle cx="600" cy="600" r="510" stroke-width="1"/>
+    <circle cx="600" cy="600" r="405" stroke-width="12" stroke-dasharray="130 520 300 390" opacity=".45"/>
+    <circle cx="600" cy="600" r="355" stroke-width="1"/>
+    <circle cx="600" cy="600" r="235" stroke-width="5" stroke-dasharray="1.5 7" opacity=".6"/>
+    <circle cx="600" cy="600" r="110" stroke-width="9" stroke-dasharray="70 160" opacity=".4"/>
+  </svg>
+</div>
+
+<div class="page">
+  <header class="header">
+    <svg class="progress" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="progress-track" cx="32" cy="32" r="28"/>
+      <circle class="progress-arc" id="progress-arc" cx="32" cy="32" r="28" pathLength="100"/>
+      <path d="M34 14L20 35h10l-2 15 16-22H33z"/>
+    </svg>
+    <div class="header-text">
+      <h1 id="browse-title">Bolsa de habilidades</h1>
+      <p id="progress-text"></p>
+    </div>
+    <nav data-t-label="sections">
+      <a class="control" id="nav-bag" href="#/bag" data-t="bag"></a>
+      <a class="control" id="nav-radar" href="#/radar" data-t="radar"></a>
+      <button class="control" id="open-progress" data-t="myProgress"></button>
+      <div class="language-picker">
+        <button class="control" id="language" aria-expanded="false" aria-controls="language-menu"></button>
+        <div id="language-menu" hidden></div>
+      </div>
+      <!-- Help shows on hover, on tap or on keyboard focus -->
+      <span class="help">
+        <button class="control" id="help-button" data-t-label="help" aria-describedby="help-text">?</button>
+        <span id="help-text" role="tooltip">
+          <span><b data-t="helpVerified"></b>: <span data-t="helpVerifiedText"></span></span>
+          <span><b data-t="helpUnverified"></b>: <span data-t="helpUnverifiedText"></span></span>
+          <span><b data-t="helpLimited"></b>: <span data-t="helpLimitedText"></span></span>
+          <span><b data-t="helpEmblems"></b>: <span data-t="helpEmblemsText"></span></span>
+        </span>
+      </span>
+    </nav>
+  </header>
+  <p id="notice" role="status"></p>
+
+  <!-- BAG and RADAR are the same view; the radar only adds the map. -->
+  <main id="browse" class="mode-bag">
+    <section id="radar" aria-label="Radar">
+      <p data-t="radarHint"></p>
+      <div class="radar-frame">
+        <div class="radar-screen">
+          <svg id="radar-map" viewBox="-100 -100 200 200" aria-hidden="true">
+            <path id="radar-selection"/>
+            <path id="radar-lines"/>
+            <g id="radar-rings"></g>
+            <path id="radar-dots-off"/>
+            <path id="radar-dots-on"/>
+          </svg>
+          <div class="radar-sweep"></div>
+        </div>
+        <div id="radar-buttons"></div>
+      </div>
+      <div id="radar-ki" class="group centered" role="group" data-t-label="kiCost"></div>
+    </section>
+
+    <section class="frame" data-t-label="bagTitle">
+      <div class="panel">
+        <!-- Filters. js/filters.js fills the buttons and options. -->
+        <div id="categories" class="group" role="group" data-t-label="type"></div>
+        <div class="filters">
+          <label class="search-field"><span data-t="search"></span>
+            <svg class="mini-radar" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="7.5"/><path d="M16 2V30M2 16H30"/>
+              <path class="mini-radar-beam" d="M16 16V2A14 14 0 0 1 28.1 9Z"/>
+              <circle class="mini-radar-dot" cx="21.5" cy="20.5" r="2.2"/>
+            </svg>
+            <input class="control" id="search" type="search" data-t-placeholder="searchPlaceholder">
+          </label>
+          <div class="field"><span aria-hidden="true" data-t="status"></span><div id="statuses" class="group" role="group" data-t-label="status"></div></div>
+          <label class="bag-only"><span data-t="place"></span> <select class="control" id="filter-method"></select></label>
+          <label class="bag-only"><span data-t="kiCost"></span> <select class="control" id="filter-ki"></select></label>
+          <label><span data-t="character"></span> <select class="control" id="filter-race"></select></label>
+          <label><span data-t="sort"></span>
+            <select class="control" id="sort">
+              <option value="bag" data-t="sortBag"></option>
+              <option value="recent" data-t="sortRecent"></option>
+              <option value="alphabetical" data-t="sortAlphabetical"></option>
+              <option value="source" data-t="sortSource"></option>
+            </select>
+          </label>
+        </div>
+        <div class="summary">
+          <h2 id="summary" aria-live="polite"></h2>
+          <button id="clear-filters" class="control" data-t="clearFilters"></button>
+        </div>
+        <div id="results">
+          <ul id="list"></ul>
+        </div>
+        <nav id="pages" class="group centered" data-t-label="pages"></nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- SKILL: the page of one skill. Filled by js/skill.js. -->
+  <main id="skill" hidden>
+    <div class="skill-nav">
+      <a class="control" id="skill-back" href="#/bag"></a>
+      <span class="group">
+        <a class="control" id="skill-prev" data-t="previous"></a>
+        <a class="control" id="skill-next" data-t="next"></a>
+      </span>
+    </div>
+
+    <article id="skill-body">
+      <header class="skill-header">
+        <p id="skill-type" class="gold"></p>
+        <h1 id="skill-name" tabindex="-1"></h1>
+        <p id="skill-alt-name"></p>
+      </header>
+
+      <div class="skill-columns">
+        <div class="medallion-space"><div class="medallion">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="medallion-center" cx="100" cy="100" r="72"/>
+            <g class="spin medallion-ornament">
+              <circle cx="100" cy="100" r="79" stroke-width="3" stroke-dasharray="1 3"/>
+              <circle cx="100" cy="100" r="96" stroke-width="1" stroke-dasharray="80 20 30 14"/>
+            </g>
+            <circle class="medallion-track" cx="100" cy="100" r="88"/>
+            <!-- Ki ring: full at 500 -->
+            <circle class="medallion-ki" id="skill-ki-ring" cx="100" cy="100" r="88" pathLength="100"/>
+          </svg>
+          <div id="skill-emblem"></div>
+          <span class="owned-wave"></span>
+          <svg class="owned-seal" viewBox="0 0 40 40" aria-hidden="true"><use class="ball" href="#dragon-ball"/></svg>
+        </div></div>
+
+        <div class="skill-side left">
+          <section class="fact">
+            <h2 data-t="whatItDoes"></h2>
+            <p id="skill-description" class="large"></p>
+          </section>
+          <section class="fact">
+            <h2>Ki</h2>
+            <div class="ki">
+              <!-- Five bars of 100 Ki; js/skill.js fills them -->
+              <div id="skill-ki-bars" aria-hidden="true"></div>
+              <p id="skill-ki" class="large"></p>
+            </div>
+          </section>
+        </div>
+
+        <div class="skill-side right">
+          <section class="fact">
+            <h2 data-t="whereToGet"></h2>
+            <p id="skill-source" class="large"></p>
+            <p id="skill-quest"></p>
+            <p id="skill-verified" class="note"></p>
+          </section>
+          <section class="fact">
+            <h2 data-t="whoCanUse"></h2>
+            <ul id="skill-races"></ul>
+            <p id="skill-dlc" class="note" data-t="dlc"></p>
+          </section>
+        </div>
+      </div>
+
+      <div class="skill-actions">
+        <!-- js/skill.js writes the question or the answer, and what a click does -->
+        <button id="skill-owned" class="control">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ball-slot" cx="20" cy="20" r="17"/><use class="ball" href="#dragon-ball"/></svg>
+          <span class="owned-text"><b id="owned-title"></b><small id="owned-hint"></small></span>
+        </button>
+        <a id="skill-video" class="control" target="_blank" rel="noopener" data-t="watchVideo"></a>
+        <button id="skill-remove" class="control" data-t="removeFromList"></button>
+      </div>
+    </article>
+
+    <section id="related">
+      <h2 id="related-title"></h2>
+      <ul id="related-list"></ul>
+    </section>
+  </main>
+
+  <footer><b>Dragon Ball Xenoverse Skill Tracker</b> <span data-t="fanNotice"></span>
+    <a href="https://github.com/JoseOcon/xenoverse-skill-tracker" target="_blank" rel="noopener" data-t="contactLink"></a></footer>
+</div>
+
+<!-- Template of each list row; js/list.js clones and fills it. -->
+<template id="row-template">
+  <li class="row">
+    <a class="row-link">
+      <span class="row-emblem"></span>
+      <span class="row-text">
+        <b class="row-name"></b>
+        <span class="row-details"><b class="row-ki"></b> <span class="row-source"></span></span>
+      </span>
+    </a>
+  </li>
+</template>
+<template id="orb-template"><button class="orb"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ball-slot" cx="20" cy="20" r="17"/><use class="ball" href="#dragon-ball"/></svg></button></template>
+
+<dialog id="progress-dialog" aria-labelledby="progress-title">
+  <h2 id="progress-title" data-t="myProgress"></h2>
+
+  <!-- Opened from disk: there is no server to save to -->
+  <div id="code-offline" class="code-section">
+    <p data-t="localOnly"></p>
+  </div>
+
+  <!-- No code yet -->
+  <div id="code-none" class="code-section">
+    <p data-t="codeIntro"></p>
+    <p class="note" data-t="codePrivacy"></p>
+    <button class="control primary" id="code-create" data-t="createCode"></button>
+    <form id="code-form" class="code-section">
+      <h3 data-t="haveCode"></h3>
+      <div class="code-line">
+        <input class="control" id="code-input" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" data-t-label="code">
+        <button class="control" id="code-load" data-t="linkCode"></button>
+      </div>
+      <p class="note" data-t="linkNote"></p>
+    </form>
+  </div>
+
+  <!-- With a code -->
+  <div id="code-active" class="code-section">
+    <p data-t="yourCode"></p>
+    <div class="code-line">
+      <output id="code-value" translate="no"></output>
+      <button class="control primary" id="code-copy" data-t="copy"></button>
+    </div>
+    <p id="code-status" class="gold" role="status"></p>
+    <p data-t="codeWarning"></p>
+    <p data-t="otherDevice"></p>
+    <div class="group">
+      <button class="control" id="code-unlink" data-t="unlink"></button>
+      <button class="control" id="code-delete" data-t="deleteOnlineButton"></button>
+    </div>
+  </div>
+
+  <p id="code-message" role="status"></p>
+
+  <details id="list-tools">
+    <summary data-t="listTools"></summary>
+    <p data-t="marksIntro"></p>
+    <textarea id="marks-text" data-t-label="marksInput"></textarea>
+    <p id="marks-message" role="status"></p>
+    <div class="group">
+      <button class="control" id="marks-import" data-t="markThese"></button>
+      <button class="control" id="marks-export" data-t="exportMarks"></button>
+      <button class="control" id="marks-add" data-t="addOne"></button>
+    </div>
+  </details>
+  <button class="control" id="progress-close" data-t="close"></button>
+</dialog>
+
+<!-- Data first; then the code, in the order it is needed. -->
+<script src="data/skills.js"></script>
+<script src="js/common.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/marks.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/emblem-shapes.js"></script>
+<script src="js/emblems.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/list.js"></script>
+<script src="js/radar.js"></script>
+<script src="js/races.js"></script>
+<script src="js/skill.js"></script>
+<script src="js/import-export.js"></script>
+<script src="js/progress-dialog.js"></script>
+<script src="js/language-menu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "xenoverse-skill-tracker",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+
+  // The site. Only /api/ goes through the worker; everything else is served directly.
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+
+  // The SQLite database (Cloudflare D1). Paste its ID here; it is not a secret.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "xenoverse-progress", "database_id": "113819c0-b20a-465c-8d1a-6e333d198283" }
+  ],
+
+  // Requests per minute and connection.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "CREATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ]
+}
