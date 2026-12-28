@@ -5,7 +5,7 @@
  *   3. drawEmblem  -> energy (emblem-energy.js) plus, in some shapes, a figure (emblem-figures.js).
  *
  * Lists and tabs show a still picture cut from img/emblems.webp: it costs nothing to draw.
- * Only the medallion of the skill page is animated. After changing a drawing, run
+ * Only the medallion of the skill page is animated, and it stops by itself. After changing a drawing, run
  * "npm run dev" and open http://localhost:8787/bake to create that image again.
  */
 'use strict';
@@ -134,58 +134,85 @@ function createEmblem(skill) {
 
 /* ---- Animation, for the medallion ---- */
 
-const MAX_PIXELS = 640;
+const MAX_PIXELS = 512;
 const MIN_PIXELS = 160;
-const SLOW_FRAME = 34;   // milliseconds: under 30 images per second
+const FRAME = 1000 / 30;   // 30 images per second are enough, and half the work
+const SLOW_FRAME = 60;   // milliseconds
+/* Seconds that each shape takes to repeat; the ones without a clear start use 3 */
+const CYCLE = { beam: 3.6, impact: 2.4, fist: 2.4, kick: 2.4, blade: 2.4, combo: 1.8, evasive: 1.7 };
+const REPEATS = 2;
+
 let sharpness = 1;   // goes down on devices that cannot keep up
 let playing = null;   // the emblem being animated; a new one stops the previous
 
-/** Fills "holder" with the emblem and keeps it moving while it is on screen. */
+/** Fills "holder" with the emblem. It plays a few times and rests; hover or tap plays it again. */
 function playEmblem(holder, skill) {
   const emblem = emblemOf(skill);
-  playing = emblem;
   const gl = energyContext();
+  playing = emblem;
   if (!gl) {
     holder.replaceChildren(createEmblem(skill));
     return;
   }
+  const { shape } = emblem;
   const wanted = Math.round(holder.clientWidth * Math.min(devicePixelRatio, 2));
   const pixels = Math.min(MAX_PIXELS, Math.max(200, wanted));
   const energyPixels = () => Math.max(MIN_PIXELS, Math.round(pixels * sharpness));
   const figure = document.createElement('canvas');
   figure.width = figure.height = pixels;
   const ctx = figure.getContext('2d');
-  const hasFigure = emblem.shape in FIGURES;
+  const hasFigure = shape in FIGURES;
   const draw = (time) => {
     paintEnergy(emblem, energyPixels(), time);
     if (hasFigure) drawFigure(ctx, emblem, time);
   };
 
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  holder.replaceChildren(gl.canvas, ...(hasFigure ? [figure] : []));
-  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let start = null;
-  let previous = 0;
-  let slowFrames = 0;
+  // It ends on the moment that looks best still.
+  const end = STILL_TIME[shape] + REPEATS * (CYCLE[shape] ?? 3);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let isRunning = false;
+  let time, previous, slowFrames;
+
   const frame = (now) => {
     const box = holder.getBoundingClientRect();
-    if (playing !== emblem || !box.width) return;   // another skill, or back to the list
+    isRunning = playing === emblem && box.width > 0;   // another skill, or back to the list
+    if (!isRunning) return;
     if (gl.isContextLost()) return playEmblem(holder, skill);
-    if (isEnergyReady(emblem.shape)) {
-      if (isStill) return draw(STILL_TIME[emblem.shape]);
-      start ??= now;
+    if (!isEnergyReady(shape)) return requestAnimationFrame(frame);
+
+    // Someone using another window does not need it moving here.
+    const canRest = time >= end || reduced.matches || !document.hasFocus() || box.bottom < 0 || box.top > innerHeight;
+    if (canRest) {
+      isRunning = false;
+      draw(end);
+      return;
+    }
+    const elapsed = now - previous;
+    if (elapsed >= FRAME - 4) {
       // Ten slow images in a row: paint fewer pixels
-      slowFrames = previous && now - previous > SLOW_FRAME ? slowFrames + 1 : 0;
-      previous = now;
-      if (slowFrames === 10 && energyPixels() > MIN_PIXELS) {
+      slowFrames = previous && elapsed > SLOW_FRAME ? slowFrames + 1 : 0;
+      if (slowFrames === 10) {
         sharpness *= 0.7;
         slowFrames = 0;
       }
-      if (box.bottom > 0 && box.top < innerHeight) draw((now - start) / 1000);
+      time += previous ? Math.min(elapsed, 100) / 1000 : 0;
+      previous = now;
+      draw(time);
     }
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  const start = () => {
+    if (isRunning) return;
+    isRunning = true;
+    time = previous = slowFrames = 0;
+    requestAnimationFrame(frame);
+  };
+
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  holder.replaceChildren(gl.canvas, ...(hasFigure ? [figure] : []));
+  holder.onpointerenter = start;
+  holder.onclick = start;
+  start();
 }
 
 /* Starting WebGL takes a moment: better while nothing is happening than on the first skill. */

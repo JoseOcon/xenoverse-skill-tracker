@@ -125,7 +125,8 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
   min-height: 100dvh;
   padding: clamp(18px, 2.8vh, 40px) clamp(16px, 2.8vw, 76px) clamp(22px, 3vh, 42px);
 }
-.rings { position: fixed; inset: 0; overflow: hidden; opacity: .18; pointer-events: none; }
+/* Part of the background: no movement, no layer of its own, so it costs nothing after the first paint */
+.rings { position: absolute; inset: 0 0 auto; height: 100vh; overflow: hidden; pointer-events: none; }
 /* Width plus height makes sure the largest ring reaches all four corners */
 .rings svg {
   --size: calc(76vw + 76vh);
@@ -135,6 +136,7 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
   width: var(--size);
   height: var(--size);
   fill: none;
+  stroke-opacity: .18;
 }
 .header { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
 .header nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
@@ -245,7 +247,7 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
 .mini-radar { position: absolute; bottom: 9px; left: 14px; z-index: 1; width: 30px; height: 30px; fill: none; stroke: var(--gold); pointer-events: none; }
 .mini-radar circle:first-child { fill: #1d4f8f; stroke-width: 1.8; }
 .mini-radar path { stroke-width: .7; opacity: .7; }
-.mini-radar .mini-radar-beam { fill: var(--gold); stroke: none; transform-origin: 16px 16px; animation: spin 3s linear infinite; }
+.mini-radar .mini-radar-beam { fill: var(--gold); stroke: none; }
 .mini-radar .mini-radar-dot { fill: var(--orb); stroke: none; }
 
 .summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
@@ -321,7 +323,7 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
   inset: 0;
   background: conic-gradient(rgb(255 226 150 / 0) 300deg, rgb(255 226 150 / .38) 359deg, rgb(255 226 150 / 0));
   pointer-events: none;
-  animation: spin 6s linear infinite;
+  animation: spin 5s linear 2;
 }
 #radar-buttons .control { position: absolute; height: 44px; padding: 0 14px; font-size: 15px; transform: translate(-50%, -50%); }
 
@@ -355,7 +357,7 @@ input.control::placeholder { color: #b9cbe8; opacity: 1; font-weight: 500; }
 .medallion-track { stroke: #0a1f47; stroke-width: 9; }
 .medallion-ki { stroke: #ffd21f; stroke-width: 9; transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray .7s cubic-bezier(.2, .8, .2, 1); }
 /* Fills the inner circle; js/emblems.js animates it */
-#skill-emblem { position: absolute; inset: 14.5%; overflow: hidden; border-radius: 50%; }
+#skill-emblem { cursor: pointer; position: absolute; inset: 14.5%; overflow: hidden; border-radius: 50%; }
 #skill-emblem canvas { position: absolute; width: 100%; height: 100%; }
 
 .skill-side { display: grid; gap: 26px; }
@@ -438,8 +440,7 @@ footer { color: var(--text-soft); font-size: 14px; text-align: center; }
 footer a { color: var(--gold); white-space: nowrap; }
 
 /* ---------- 10. Animations ---------- */
-.spin { transform-origin: 50% 50%; animation: spin 70s linear infinite; }
-.reverse { animation-duration: 44s; animation-direction: reverse; }
+/* Rule: nothing moves forever. Every animation ends, so an open page uses no graphics power. */
 .enter .medallion { animation: appear .5s cubic-bezier(.2, .8, .2, 1); }
 .enter .skill-header { animation: rise .4s cubic-bezier(.2, .8, .2, 1); }
 
@@ -450,11 +451,6 @@ footer a { color: var(--gold); white-space: nowrap; }
 /* Keep everything still when the system asks for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
-}
-
-/* The large rings are most of the work of the graphics card: on phones and tablets they stay still */
-@media (max-width: 1000px), (pointer: coarse) {
-  .rings .spin, .mini-radar .mini-radar-beam { animation: none; }
 }
 
 /* ---------- 11. Full screen (desktop) ---------- */
