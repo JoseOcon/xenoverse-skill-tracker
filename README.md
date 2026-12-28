@@ -36,7 +36,7 @@ Open http://localhost:8787. Codes created here are lost when you stop the server
 | `public/img/logo.webp` | The bolt of the header; `favicon.png` is the same one for the browser tab |
 | `public/img/medallion.webp` | The golden frame of the skill page; the Ki ring is drawn on top with SVG |
 | `public/img/radar.webp` | The radar device; `radar-wave.webp` is the wave that leaves its center and `radar-mini.webp` the search icon |
-| `public/img/background/` | The three groups of rings of the background; they turn on computers and stay still on phones |
+| `public/img/background/` | The three groups of rings of the background; they turn on computers; phones do not download them |
 | `public/img/races/` | The race portraits |
 | `src/worker.js` | The server that stores the progress of each code |
 | `schema.sql` | The database table |
