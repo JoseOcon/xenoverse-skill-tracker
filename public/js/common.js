@@ -9,10 +9,10 @@ const METHODS = ['quest', 'instructor', 'expert', 'shop', 'tp', 'shenron', 'frie
 
 /* Ki costs. "inner" and "outer" are the radii of the radar ring. Labels: ki_0, ki_1… */
 const KI_LEVELS = [
-  { max: 0, inner: 0, outer: 25 },
-  { max: 199, inner: 25, outer: 46 },
-  { max: 399, inner: 46, outer: 62 },
-  { max: Infinity, inner: 62, outer: 78 },
+  { max: 0, inner: 0, outer: 23 },
+  { max: 199, inner: 23, outer: 42 },
+  { max: 399, inner: 42, outer: 56 },
+  { max: Infinity, inner: 56, outer: 70 },
 ];
 
 /* Labels: race_… and gender_… */

@@ -7,7 +7,7 @@
 'use strict';
 
 const SECTOR_ANGLE = 360 / METHODS.length;   // degrees of each sector
-const BUTTONS_RADIUS = 88;
+const BUTTONS_RADIUS = [83, 76, 75, 76];   // top or bottom, diagonal, side, diagonal: none touches the frame
 
 /** Fixed place of a skill: inside its sector and ring, spread out to avoid clumps. */
 function radarPosition(skill) {
@@ -50,7 +50,7 @@ function fillRadar() {
   byId('radar-buttons').replaceChildren(...METHODS.map((method, i) => {
     const button = createButton(t('method_' + method), () =>
       updateFilters({ method: filters.method === method ? '' : method }));
-    const [x, y] = polar(BUTTONS_RADIUS, i * SECTOR_ANGLE);
+    const [x, y] = polar(BUTTONS_RADIUS[i % 4], i * SECTOR_ANGLE);
     button.style.left = `${50 + x / 2}%`;
     button.style.top = `${50 + y / 2}%`;
     button.dataset.value = method;
@@ -92,4 +92,27 @@ function renderRadar(found) {
   [...byId('radar-ki').children].forEach((button, i) => {
     button.setAttribute('aria-pressed', filters.kiLevel === (i ? i - 1 : null));
   });
+}
+
+/* A wave leaves the center every few seconds. Between waves nothing runs, and neither does it
+   when the radar is out of sight or another window is in use, such as the game. */
+{
+  const WAVE_EVERY = 7000;
+  const wave = document.querySelector('.radar-wave');
+  const sendWave = () => {
+    if (reducedMotion.matches || !document.hasFocus()) return;
+    wave.animate([
+      { transform: 'scale(.02)', opacity: 1 },
+      { opacity: .9, offset: .6 },
+      { transform: 'none', opacity: 0 },
+    ], { duration: 1900, easing: 'cubic-bezier(.25, .6, .5, 1)' });
+  };
+  let first, timer;
+  new IntersectionObserver(([entry]) => {
+    clearTimeout(first);
+    clearInterval(timer);
+    if (!entry.isIntersecting) return;
+    first = setTimeout(sendWave, 400);   // time for the picture to arrive
+    timer = setInterval(sendWave, WAVE_EVERY);
+  }).observe(document.querySelector('.radar-screen'));
 }
